@@ -214,32 +214,32 @@ Output:
 **Question 9**: Give the full pipeline that takes us from tokenized.txt to a sorted list of frequencies of frequencies. **(3 points)**
 
 ```bash
-tr ' ' '\n' < tokenized.txt | sort | uniq -c | sort -nr | sed -E 's/^ +//' | cut -d ' ' -f1
+tr ' ' '\n' < tokenized/tokenized.txt | sort | uniq -c | sed -E 's/^ +//' | cut -d ' ' -f1 | sort -n | uniq -c | sort -nr | head -n20
 ```
 
 Output:
 
 ```bash
-2418
-1638
-1115
-1112
-989
-866
-725
-631
-595
-553
-545
-511
-462
-450
-411
-397
-368
-366
-315
-264
+   1151 1
+    400 2
+    227 3
+    149 4
+     93 5
+     59 7
+     59 6
+     49 8
+     35 10
+     34 9
+     26 13
+     25 14
+     20 11
+     17 12
+     13 15
+     10 18
+      9 25
+      9 17
+      9 16
+      7 30
 ... # truncated
 ```
 
@@ -255,7 +255,7 @@ tail -n+2 one_token_per_line > one_token_per_line_shifted
 **Question 10**: What are the top 20 most frequent bigrams in the material? **(2 points)**
 
 ```bash
-paste one_token_per_line one_token_per_line_shifted | sort | uniq -c | sort -nr | head -n20 | sed -E 's/ +//'
+paste one_token_per_line one_token_per_line_shifted | sort | uniq -c | sort -nr | head -n20 | sed -E 's/^ +//'
 ```
 
 Output:
@@ -289,7 +289,7 @@ Output:
 tr ' ' '\n' < tokenized/tokenized.txt > one_token_per_line
 tail -n+2 one_token_per_line > one_token_per_line_shifted
 tail -n+3 one_token_per_line > one_token_per_line_shifted_twice
-paste one_token_per_line one_token_per_line_shifted one_token_per_line_shifted_twice | sort | uniq -c | sort -nr | head -n20 | sed -E 's/ +//'
+paste one_token_per_line one_token_per_line_shifted one_token_per_line_shifted_twice | sort | uniq -c | sort -nr | head -n20 | sed -E 's/^ +//'
 ```
 
 Output:
@@ -375,19 +375,21 @@ We can substitute the sequences we want to keep, run tokenization on all the pun
 
 ```bash
 cat chapters/chapters_all.txt |\
- sed -E 's/’ve/xVEx/g' |\
- sed -E 's/’s/xSx/g' |\
- sed -E 's/’ll/xLLx/g' |\
- sed -E 's/n’t/xNTx/g' |\
- sed -E 's/’d/xDx/g' |\
+ sed -E 's/’ve/ xVEx /g' |\
+ sed -E 's/’s/ xSx /g' |\
+ sed -E 's/’ll/ xLLx /g' |\
+ sed -E 's/n’t/ xNTx /g' |\
+ sed -E 's/’d/ xDx /g' |\
+ sed -E 's/([[:alpha:]])-([[:alpha:]])/\1xHYPx\2/g' |\
  sed -E 's/([[:punct:]])/ \1 /g' |\
- sed -E 's/ +/ /g' |\
+ sed -E 's/xHYPx/-/g' |\
  sed -E 's/^ +| +$//g' |\
  sed -E 's/xVEx/’ve/g' |\
  sed -E 's/xSx/’s/g' |\
  sed -E 's/xLLx/’ll/g' |\
  sed -E 's/xNTx/n’t/g' |\
- sed -E 's/xDx/’d/g'
+ sed -E 's/xDx/’d/g' |\
+ sed -E 's/ +/ /g'
 ```
 
 Output:
