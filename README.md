@@ -71,3 +71,17 @@ To run:
 ```bash
 ./script.sh | python3 script.py
 ```
+
+### Part 2. Combining commands in pipelines: Making a list with word counts
+
+**Question 6**: Give the full pipeline, that takes us from tokenized.txt to a list of types with token counts. **(2 points)**
+
+```bash
+tr ' ' '\n' < tokenized.txt | sort | uniq -c
+```
+
+**Question 7**: Describe why we need those options? (Note: the answer may again depend on your language settings.) **(2 points)**
+
+Since we want the results sorted by frequency, we need to sort based on the numeric counts at the beginning of each line rather than by string literals. The -n option makes sort perform a numeric comparison, so the frequencies are compared as numbers instead of strings. By default, sort orders in ascending order, but we want the words with the largest frequencies first, so we use -r to reverse the order. Therefore, -nr gives a descending numeric sort by frequency.
+
+### Part 3. Distribution of frequencies
