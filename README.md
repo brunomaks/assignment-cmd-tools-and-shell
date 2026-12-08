@@ -3,8 +3,8 @@
 **Question 1**: What would the `ls` command look like if you wanted to list all separate chapters, but not the files with front- and backmatter, and not the file containing the combined chapters called `chapters_all.txt`? **(1 point)**
 
 ```bash
-cd chapters
-ls chapter[0-1][0-9].txt
+cd chapters # script is in this dir
+ls chapter??.txt
 ```
 
 Output:
@@ -158,7 +158,7 @@ chapter12.txt:8.13%
 **Question 6**: Give the full pipeline, that takes us from tokenized.txt to a list of types with token counts. **(2 points)**
 
 ```bash
-cd ..
+cd .. # make sure we are in project root
 tr ' ' '\n' < tokenized.txt | sort | uniq -c
 ```
 
@@ -285,6 +285,17 @@ Output:
 
 **Question 11**: Extend the method to counting trigrams. Give all the commands needed to go from tokenized.txt to a sorted list of trigrams, most frequent first. These commands may write intermediate files, but try to use pipelines where you can to avoid writing files. **(3 points)**
 
+Solution with files:
+
+```bash
+tr ' ' '\n' < tokenized/tokenized.txt > one_token_per_line
+tail -n+2 one_token_per_line > one_token_per_line_shifted
+tail -n+3 one_token_per_line > one_token_per_line_shifted_twice
+paste one_token_per_line one_token_per_line_shifted one_token_per_line_shifted_twice | sort | uniq -c | sort -nr | head -n20 | sed -E 's/^ +//'
+```
+
+Solution without files:
+
 ```bash
 paste \
 <(tr ' ' '\n' < tokenized/tokenized.txt) \
@@ -319,6 +330,8 @@ Output:
 ```
 
 **Question 12**: If you look at the most frequent combinations, you will notice many of them contain punctuation marks and are thus not very interesting. Use egrep with the -v option to filter out these trigrams. Give the egrep command/commands. **(2 points)**
+
+This depends on the previous solution where files were created
 
 ```bash
 paste one_token_per_line one_token_per_line_shifted one_token_per_line_shifted_twice | grep -Ev '[,!‘’*.]' | sort | uniq -c | sort -nr | sed -E 's/ +//' | head -n20
