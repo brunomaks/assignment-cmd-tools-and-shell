@@ -286,10 +286,11 @@ Output:
 **Question 11**: Extend the method to counting trigrams. Give all the commands needed to go from tokenized.txt to a sorted list of trigrams, most frequent first. These commands may write intermediate files, but try to use pipelines where you can to avoid writing files. **(3 points)**
 
 ```bash
-tr ' ' '\n' < tokenized/tokenized.txt > one_token_per_line
-tail -n+2 one_token_per_line > one_token_per_line_shifted
-tail -n+3 one_token_per_line > one_token_per_line_shifted_twice
-paste one_token_per_line one_token_per_line_shifted one_token_per_line_shifted_twice | sort | uniq -c | sort -nr | head -n20 | sed -E 's/^ +//'
+paste \
+<(tr ' ' '\n' < tokenized/tokenized.txt) \
+<(tr ' ' '\n' < tokenized/tokenized.txt | tail -n+2) \
+<(tr ' ' '\n' < tokenized/tokenized.txt | tail -n+3) \
+| sort | uniq -c | sort -nr | head -n20 | sed -E 's/^ +//'
 ```
 
 Output:
